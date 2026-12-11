@@ -274,11 +274,6 @@ erDiagram
 - **Duplicates.** Two rows with the same machine, time and event type are the same event, whatever else differs.
 - **Days.** A reading belongs to the calendar day of its timestamp, in SAST. Timestamps are stored without a time zone.
 
-## AI tools used
-
-- **Claude Code** (Anthropic): profiling the files, writing the cleaning code, tests, SQL, pipeline, GitHub Actions workflow, Streamlit app and chat agent, checking the chat's answers, and drafting this README, `docs/chat_results.md` and the solution design diagram. I reviewed the output, and every fault and count above was checked by running the code against the files.
-- **Claude Haiku 5.5 and Nemotron 3 Ultra**, through OpenRouter, answer the questions in the app's chat. See [Model used and why](#model-used-and-why).
-
 ## What I would do next
 
 - **Notice a file that never arrives.** The pipeline lists days with no file between the first and the latest, but it runs when a file arrives, so it only sees a gap once a later file comes. A scheduled run each morning that compares the latest file with today's date would notice the same day. I left it out because this repo's data stops in September 2026, so it would warn every day.

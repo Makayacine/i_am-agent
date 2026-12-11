@@ -74,11 +74,6 @@ Five tests, all offline: a scripted model stands in for Gemini and a stub for Ta
 
 The agent loop follows the search-agent lesson of Eden Marco's LangChain & LangGraph course on Udemy: `create_agent` with Tavily search and a structured response. His code is at [emarco177/langchain-course](https://github.com/emarco177/langchain-course) (branch `project/search-agent`), under Apache-2.0. `agent.py` started from that lesson's `main.py`. The rest is new: the task, the South African sources, the date window, the schema, the checks, the digest file, the command line and the tests. [NOTICE](NOTICE) lists the changes.
 
-## AI tools used
-
-- **Claude Code** (Anthropic) wrote most of the code, the tests and this README. It checked the Tavily and LangChain APIs against their docs, and the example digest against the search results it came from.
-- **Gemini** (Google), through its free API, writes the digests.
-
 ## License
 
 Apache-2.0: see [LICENSE](LICENSE) and [NOTICE](NOTICE).

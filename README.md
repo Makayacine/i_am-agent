@@ -14,4 +14,4 @@ A take-home assessment, revised after review. A pipeline loads daily fleet telem
 
 [Live app](https://ridgeback-fleet.streamlit.app) · [Walkthrough video](https://youtu.be/j6w1HMpzJp8)
 
-This folder is a copy of [Makayacine/ridgeback-fleet](https://github.com/Makayacine/ridgeback-fleet) at commit `ebbc401`. That repo keeps the history, and the live app and its GitHub Actions pipeline run from there.
+This folder comes from [Makayacine/ridgeback-fleet](https://github.com/Makayacine/ridgeback-fleet) at commit `ebbc401`. That repo keeps the history, and the live app and its GitHub Actions pipeline run from there.
