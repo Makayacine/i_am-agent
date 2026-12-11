@@ -1,0 +1,13 @@
+sa-credit-news-agent
+Copyright 2026 Vince Mbanze
+
+This product includes code adapted from Eden Marco's LangChain course
+repository, https://github.com/emarco177/langchain-course (branch
+project/search-agent), licensed under the Apache License, Version 2.0.
+
+agent.py is adapted from that branch's main.py. Carried over: the agent loop,
+create_agent with the TavilySearch tool and a Pydantic response format.
+Changed: the task and prompt, the South African source filter, the date
+window, the Digest schema, the checks of each story against its source and
+the search results, the markdown digest, the command line, and Gemini models
+with fallbacks in place of OpenAI.
