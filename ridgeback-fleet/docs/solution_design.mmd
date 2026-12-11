@@ -1,0 +1,49 @@
+---
+title: "Ridgeback fleet data: solution design"
+config:
+  theme: neutral
+  flowchart:
+    wrappingWidth: 340
+---
+%% Source of solution_design.png. To change it, edit this file and re-render it, for example at https://mermaid.live
+flowchart TB
+    repo["<b>GitHub repo</b><br/>data/incoming/: one telemetry CSV a day<br/>data/machine_list.csv: one row per machine"]
+
+    subgraph GHA["GitHub Actions: pipeline workflow"]
+        direction TB
+        tests["<b>1. pytest</b><br/>a test for each data fault, and the<br/>pipeline's tests on a throwaway Postgres.<br/>A failure stops the run."]
+        load["<b>2. Load each new file</b><br/>(SHA-256 not in ingest_log)<br/>in its own transaction, as raw text"]
+        broken["<b>Broken file</b><br/>(an unknown column, unreadable)<br/>is rolled back; the other files still load.<br/>It isn't marked as loaded,<br/>so the next run tries it again.<br/>Its error goes in run_log,<br/>and the run turns red."]
+        missing["<b>Missing file</b><br/>(a day with no file between<br/>the first and the latest)<br/>is listed in run_log, on the run page<br/>and on the dashboard. Its run hours<br/>aren't put on the next day."]
+        late["<b>Late file</b><br/>(older than one already loaded)<br/>loads like any other.<br/>The rebuild recomputes<br/>the days it covers."]
+        rebuild["<b>3. Rebuild the clean tables</b><br/>from every raw line, in one transaction.<br/>Bad rows go to rejected_rows with a reason.<br/>If it fails, it rolls back: the last good<br/>tables stay, and the run turns red."]
+        record["<b>4. Record the run</b><br/>in run_log, and a data-quality<br/>summary on the run page"]
+        tests --> load
+        load -.->|"can't be read"| broken
+        load -.->|"a gap in the dates"| missing
+        load -.->|"an earlier date"| late
+        load --> rebuild --> record
+    end
+
+    subgraph NEON["Neon Postgres, AWS us-east-1"]
+        direction LR
+        runlog[("<b>run_log</b>, kept<br/>one row per run: its status,<br/>files loaded, skipped and failed,<br/>missing days and errors")]
+        raw[("<b>Raw layer</b>, kept<br/>ingest_log, raw_telemetry")]
+        clean[("<b>Clean layer</b>, rebuilt each run<br/>machines, readings, machine_daily,<br/>driver_daily, rejected_rows, file_quality")]
+        runlog ~~~ raw --> clean
+    end
+
+    subgraph ST["Streamlit Community Cloud: app/streamlit_app.py"]
+        direction TB
+        dash["<b>Dashboard</b><br/>KPIs, charts, tables and a data-quality<br/>panel: each file's faults, and the<br/>latest run's missing files and errors<br/>(data cached 10 minutes)"]
+        chat["<b>Ask the data</b><br/>LangChain agent with one run_sql tool:<br/>one SELECT, read-only, 5 s timeout, 200 rows.<br/>Fleet questions only: anything else<br/>gets a fixed refusal. Follow-ups get the<br/>last 3 turns, with their SQL and rows."]
+    end
+
+    user(("Ridgeback<br/>team"))
+    llm["<b>OpenRouter</b><br/>Claude Haiku 5.5<br/>free Nemotron as fallback"]
+
+    repo -->|"push to main"| GHA
+    GHA -->|"owner role<br/>DATABASE_URL<br/>(GitHub Actions secret)"| NEON
+    NEON -->|"app_reader, SELECT only<br/>READONLY_DATABASE_URL (Streamlit secret)"| ST
+    ST <-->|"browser"| user
+    ST <-->|"OPENROUTER_API_KEY<br/>server side only"| llm

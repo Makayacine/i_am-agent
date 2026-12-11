@@ -1,0 +1,48 @@
+# Loads new telemetry files into Postgres and rebuilds the clean tables.
+# A daily file is delivered by committing it to data/incoming/.
+name: pipeline
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - data/**
+      - pipeline/**
+      - tests/**
+      - requirements.txt
+      - .github/workflows/pipeline.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false  # a push during a load waits for it; never stop a load halfway
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:  # a throwaway database for the pipeline's tests, gone when the job ends
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Test the cleaning rules and the pipeline
+        run: python -m pytest
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      - name: Load new files and rebuild the clean tables
+        run: python -m pipeline.ingest
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}

@@ -1,0 +1,2 @@
+# The delivered files are evidence: keep their bytes exact (CRLF, missing final newline).
+data/** -text

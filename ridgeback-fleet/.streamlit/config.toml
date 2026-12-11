@@ -1,0 +1,6 @@
+# The branch colours were checked against a white background, so the theme stays light.
+[theme]
+base = "light"
+
+[browser]
+gatherUsageStats = false
